@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1714;
+    --ink-mid: #4A4540;
+    --ink-light: #8A847C;
+    --rule: #D8D0C4;
+    --accent: #8B3A2A;
+    --accent-light: #D4826E;
+    --serif: 'EB Garamond', Georgia, serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { background: var(--cream); color: var(--ink); font-family: var(--serif); font-size: 17px; }
+
+  body { min-height: 100vh; }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    border-bottom: 1px solid var(--ink);
+    padding: 0 3rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    padding-bottom: 0;
+  }
+  .masthead-left { padding: 2rem 0 1.2rem; }
+  .masthead-left p { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--ink-light); text-transform: uppercase; }
+  .masthead-title {
+    text-align: center;
+    padding: 1.5rem 2rem 1.2rem;
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+  .masthead-title h1 { font-size: 2.8rem; font-weight: 400; letter-spacing: 0.06em; line-height: 1; }
+  .masthead-title .subtitle { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-light); margin-top: 6px; }
+  .masthead-right { padding: 2rem 0 1.2rem; text-align: right; font-family: var(--mono); font-size: 10px; color: var(--ink-light); }
+  .masthead-right span { display: block; }
+
+  /* ── FILTER BAR ── */
+  .toolbar {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.9rem 3rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    background: var(--cream);
+    z-index: 10;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 280px; }
+  .search-wrap input {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink);
+    padding: 5px 0 5px 18px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-wrap input::placeholder { color: var(--ink-light); }
+  .search-icon { position: absolute; left: 0; top: 6px; font-size: 12px; color: var(--ink-light); }
+
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .filter-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); margin-right: 4px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--ink-mid); color: var(--ink); }
+  .chip.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .view-toggle { margin-left: auto; display: flex; gap: 2px; }
+  .view-btn {
+    background: none; border: 1px solid var(--rule); padding: 5px 10px;
+    cursor: pointer; color: var(--ink-light); font-size: 13px; transition: all 0.15s;
+  }
+  .view-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  /* ── RESULTS COUNT ── */
+  .results-bar {
+    padding: 0.6rem 3rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+    text-transform: uppercase;
+  }
+
+  /* ── GRID ── */
+  .gallery {
+    padding: 2.5rem 3rem;
+    display: grid;
+    gap: 2px;
+    grid-template-columns: repeat(4, 1fr);
+    transition: opacity 0.2s;
+  }
+  .gallery.list-view { grid-template-columns: 1fr; gap: 0; }
+
+  .item {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #E8E2D9;
+    aspect-ratio: 3/4;
+  }
+  .list-view .item { aspect-ratio: unset; height: 90px; display: flex; border-bottom: 1px solid var(--rule); }
+
+  .item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease, filter 0.4s ease;
+    filter: sepia(8%) contrast(1.02);
+  }
+  .list-view .item img { width: 90px; height: 90px; object-fit: cover; flex-shrink: 0; }
+
+  .item:hover img { transform: scale(1.04); filter: sepia(0%) contrast(1.05); }
+
+  .item-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(20,16,12,0.82) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1rem;
+  }
+  .item:hover .item-overlay { opacity: 1; }
+
+  .list-view .item-overlay {
+    position: static; inset: unset;
+    background: transparent;
+    opacity: 1;
+    padding: 0 1.2rem;
+    justify-content: center;
+    flex: 1;
+  }
+
+  .item-title { font-size: 0.88rem; color: #F5F0E8; font-style: italic; line-height: 1.3; }
+  .item-meta { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: rgba(245,240,232,0.65); margin-top: 4px; }
+  .item-badge {
+    font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 2px 6px; margin-bottom: 6px;
+    display: inline-block; width: fit-content;
+  }
+  .badge-historical { background: var(--accent); color: #F5F0E8; }
+  .badge-contemporary { background: var(--ink-mid); color: #F5F0E8; }
+
+  .list-view .item-title { color: var(--ink); font-size: 0.92rem; }
+  .list-view .item-meta { color: var(--ink-light); }
+  .list-view .item-badge { }
+
+  .placeholder-img {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; color: var(--ink-light);
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .list-view .placeholder-img { width: 90px; height: 90px; flex-shrink: 0; }
+  .placeholder-img svg { opacity: 0.3; }
+
+  .no-results {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 6rem 2rem;
+    font-style: italic;
+    color: var(--ink-light);
+  }
+  .no-results p { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 6px; }
+
+  /* ── LIGHTBOX ── */
+  .lightbox {
+    position: fixed; inset: 0;
+    background: rgba(20,16,12,0.92);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    backdrop-filter: blur(2px);
+  }
+  .lightbox.open { display: flex; }
+  .lb-inner {
+    background: var(--cream);
+    max-width: 860px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lb-img { background: #E0D9CE; }
+  .lb-img img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 320px; }
+  .lb-img .placeholder-img { min-height: 320px; }
+  .lb-info { padding: 2.5rem; border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0; }
+  .lb-badge { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; display: inline-block; margin-bottom: 1rem; width: fit-content; }
+  .lb-title { font-size: 1.5rem; font-weight: 400; font-style: italic; line-height: 1.3; margin-bottom: 0.5rem; }
+  .lb-artist { font-family: var(--mono); font-size: 11px; color: var(--ink-mid); margin-bottom: 1.5rem; }
+  .lb-fields { border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+  .lb-field label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-light); display: block; margin-bottom: 2px; }
+  .lb-field span { font-size: 0.9rem; color: var(--ink-mid); }
+  .lb-description { border-top: 1px solid var(--rule); margin-top: 1rem; padding-top: 1rem; font-size: 0.88rem; line-height: 1.65; color: var(--ink-mid); font-style: italic; }
+  .lb-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1rem; }
+  .lb-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.05em; padding: 3px 8px; border: 1px solid var(--rule); color: var(--ink-light); }
+  .lb-close {
+    position: fixed; top: 1.5rem; right: 1.5rem;
+    background: var(--cream); border: 1px solid var(--rule);
+    width: 36px; height: 36px; cursor: pointer;
+    font-family: var(--mono); font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink-mid);
+  }
+  .lb-close:hover { background: var(--ink); color: var(--cream); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--ink);
+    padding: 1.2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  @media (max-width: 768px) {
+    .masthead { grid-template-columns: 1fr; padding: 1.2rem; }
+    .masthead-title { border: none; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+    .masthead-right { display: none; }
+    .toolbar { padding: 0.8rem 1.2rem; gap: 0.8rem; }
+    .gallery { grid-template-columns: repeat(2, 1fr); padding: 1rem 1.2rem; }
+    .results-bar { padding: 0.6rem 1.2rem; }
+    .lb-inner { grid-template-columns: 1fr; }
+    .lb-img img { min-height: 240px; }
+    footer { padding: 1rem 1.2rem; flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-left">
+    <p>Est. 2024</p>
+    <p style="margin-top:4px;">Visual Record</p>
+  </div>
+  <div class="masthead-title">
+    <h1>The Archive</h1>
+    <p class="subtitle">Historical &amp; Contemporary Works</p>
+  </div>
+  <div class="masthead-right">
+    <span id="total-count">— works</span>
+    <span style="margin-top:4px;">Curated collection</span>
+  </div>
+</header>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search titles, artists, tags…" autocomplete="off">
+  </div>
+
+  <div class="filter-group">
+    <span class="filter-label">Type</span>
+    <button class="chip active" data-filter="type" data-value="all">All</button>
+    <button class="chip" data-filter="type" data-value="historical">Historical</button>
+    <button class="chip" data-filter="type" data-value="contemporary">Contemporary</button>
+  </div>
+
+  <div class="filter-group">
+    <span class="filter-label">Medium</span>
+    <button class="chip active" data-filter="medium" data-value="all">All</button>
+    <button class="chip" data-filter="medium" data-value="photography">Photo</button>
+    <button class="chip" data-filter="medium" data-value="painting">Painting</button>
+    <button class="chip" data-filter="medium" data-value="print">Print</button>
+    <button class="chip" data-filter="medium" data-value="digital">Digital</button>
+    <button class="chip" data-filter="medium" data-value="mixed media">Mixed</button>
+  </div>
+
+  <div class="view-toggle">
+    <button class="view-btn active" id="grid-btn" title="Grid view">▦</button>
+    <button class="view-btn" id="list-btn" title="List view">☰</button>
+  </div>
+</div>
+
+<div class="results-bar" id="results-bar">Showing all works</div>
+
+<!-- GALLERY -->
+<main class="gallery" id="gallery"></main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Item detail">
+  <button class="lb-close" id="lb-close" aria-label="Close">✕</button>
+  <div class="lb-inner">
+    <div class="lb-img" id="lb-img"></div>
+    <div class="lb-info" id="lb-info"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>The Archive — Visual Collection</span>
+  <span id="footer-count"></span>
+</footer>
+
+<script>
+/* ─────────────────────────────────────────────
+   ARCHIVE DATA
+   Add your own works here. Each item:
+   - id: unique number
+   - title, artist, year: strings
+   - type: "historical" or "contemporary"
+   - medium: photography | painting | print | digital | mixed media
+   - era: e.g. "1930s", "2020s"
+   - origin: city/country
+   - description: short curatorial note
+   - tags: array of strings
+   - image: path to your image file (relative)
+             e.g. "images/work-01.jpg"
+             leave as "" to show placeholder
+───────────────────────────────────────────── */
+const WORKS = [
+  {
+    id: 1,
+    title: "Migrant Mother",
+    artist: "Dorothea Lange",
+    year: "1936",
+    type: "historical",
+    medium: "photography",
+    era: "1930s",
+    origin: "California, USA",
+    description: "Taken during the Great Depression, this portrait of Florence Owens Thompson became one of the most recognized images in the history of photography.",
+    tags: ["documentary", "portrait", "New Deal", "FSA"],
+    image: ""
+  },
+  {
+    id: 2,
+    title: "Composition in Red, Yellow and Blue",
+    artist: "Piet Mondrian",
+    year: "1921",
+    type: "historical",
+    medium: "painting",
+    era: "1920s",
+    origin: "Netherlands",
+    description: "A defining work of De Stijl — the reduction of form to pure geometric abstraction and primary color.",
+    tags: ["abstract", "De Stijl", "geometric", "neoplasticism"],
+    image: ""
+  },
+  {
+    id: 3,
+    title: "Untitled (Your Body Is a Battleground)",
+    artist: "Barbara Kruger",
+    year: "1989",
+    type: "historical",
+    medium: "print",
+    era: "1980s",
+    origin: "New York, USA",
+    description: "A photomontage work produced for the Women's March on Washington. Bold text overlaid on a split photograph challenges viewers on bodily autonomy.",
+    tags: ["feminist", "text art", "political", "photomontage"],
+    image: ""
+  },
+  {
+    id: 4,
+    title: "After the Storm",
+    artist: "Zanele Muholi",
+    year: "2016",
+    type: "contemporary",
+    medium: "photography",
+    era: "2010s",
+    origin: "South Africa",
+    description: "Part of the Somnyama Ngonyama series. Self-portraiture as political act — reclaiming Black identity through a deeply personal visual language.",
+    tags: ["portrait", "identity", "self-portrait", "LGBTQ+"],
+    image: ""
+  },
+  {
+    id: 5,
+    title: "The Raft",
+    artist: "Kara Walker",
+    year: "2022",
+    type: "contemporary",
+    medium: "mixed media",
+    era: "2020s",
+    origin: "New York, USA",
+    description: "Large-scale silhouette installation confronting the legacy of slavery and migration. Walker's signature cut-paper forms cast long shadows on institutional walls.",
+    tags: ["installation", "silhouette", "history", "race"],
+    image: ""
+  },
+  {
+    id: 6,
+    title: "Erosion Study No. 4",
+    artist: "Anna Ridler",
+    year: "2023",
+    type: "contemporary",
+    medium: "digital",
+    era: "2020s",
+    origin: "London, UK",
+    description: "Generated from a dataset of tulip photographs, this piece explores how machine learning systems inherit and distort historical botanical imagery.",
+    tags: ["AI art", "generative", "botanical", "machine learning"],
+    image: ""
+  },
+  {
+    id: 7,
+    title: "Street Scene, Harlem",
+    artist: "James VanDerZee",
+    year: "1932",
+    type: "historical",
+    medium: "photography",
+    era: "1930s",
+    origin: "New York, USA",
+    description: "VanDerZee's documentation of Harlem life during the Renaissance period created an invaluable visual record of Black urban culture.",
+    tags: ["documentary", "Harlem Renaissance", "street", "community"],
+    image: ""
+  },
+  {
+    id: 8,
+    title: "Tender Buttons",
+    artist: "Tomma Abts",
+    year: "2019",
+    type: "contemporary",
+    medium: "painting",
+    era: "2010s",
+    origin: "Berlin, Germany",
+    description: "Small-format oil and acrylic on canvas. Abstract forms seem to emerge from the paint surface itself — optical illusions in muted, precise color.",
+    tags: ["abstract", "oil paint", "optical", "small format"],
+    image: ""
+  },
+  {
+    id: 9,
+    title: "Woodblock: Pine in Snow",
+    artist: "Hiroshige Utagawa",
+    year: "1858",
+    type: "historical",
+    medium: "print",
+    era: "1850s",
+    origin: "Edo, Japan",
+    description: "From the series 100 Famous Views of Edo. Hiroshige's mastery of color gradation and atmospheric perspective redefined landscape printmaking.",
+    tags: ["ukiyo-e", "landscape", "woodblock", "nature"],
+    image: ""
+  },
+  {
+    id: 10,
+    title: "Chromatic Drift",
+    artist: "Refik Anadol",
+    year: "2024",
+    type: "contemporary",
+    medium: "digital",
+    era: "2020s",
+    origin: "Istanbul / Los Angeles",
+    description: "Data sculpture generated from millions of ocean temperature readings. A meditation on climate change rendered as hypnotic, moving color.",
+    tags: ["data art", "generative", "climate", "installation"],
+    image: ""
+  },
+  {
+    id: 11,
+    title: "Portrait of a Young Woman",
+    artist: "Unknown",
+    year: "c. 1880",
+    type: "historical",
+    medium: "photography",
+    era: "1880s",
+    origin: "Vienna, Austria",
+    description: "Albumen print from a Vienna studio. The subject's direct gaze and careful composition suggest this was a commissioned portrait of some social standing.",
+    tags: ["portrait", "albumen print", "Victorian", "studio"],
+    image: ""
+  },
+  {
+    id: 12,
+    title: "Rewilding",
+    artist: "Cecilia Vicuña",
+    year: "2021",
+    type: "contemporary",
+    medium: "mixed media",
+    era: "2020s",
+    origin: "Chile",
+    description: "Fiber and found material installation. Vicuña weaves Andean textile traditions with ecological urgency — art as act of mourning and restoration.",
+    tags: ["fiber art", "ecology", "Indigenous", "textile"],
+    image: ""
+  }
+];
+
+/* ── STATE ── */
+let filters = { type: 'all', medium: 'all' };
+let searchQuery = '';
+let isListView = false;
+let activeItem = null;
+
+/* ── INIT ── */
+document.getElementById('total-count').textContent = WORKS.length + ' works';
+document.getElementById('footer-count').textContent = WORKS.length + ' works in collection';
+render();
+
+/* ── RENDER ── */
+function getFiltered() {
+  return WORKS.filter(w => {
+    if (filters.type !== 'all' && w.type !== filters.type) return false;
+    if (filters.medium !== 'all' && w.medium !== filters.medium) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const hay = [w.title, w.artist, w.year, w.era, w.origin, ...w.tags].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function render() {
+  const works = getFiltered();
+  const gallery = document.getElementById('gallery');
+  const bar = document.getElementById('results-bar');
+
+  bar.textContent = works.length === WORKS.length
+    ? `Showing all ${WORKS.length} works`
+    : `Showing ${works.length} of ${WORKS.length} works`;
+
+  gallery.innerHTML = '';
+  gallery.className = 'gallery' + (isListView ? ' list-view' : '');
+
+  if (works.length === 0) {
+    gallery.innerHTML = '<div class="no-results"><em>No works found.</em><p>Try adjusting your search or filters</p></div>';
+    return;
+  }
+
+  works.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', w.title + ' by ' + w.artist);
+
+    const imgHTML = w.image
+      ? `<img src="${w.image}" alt="${w.title}" loading="lazy">`
+      : `<div class="placeholder-img">
+           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+             <rect x="3" y="3" width="18" height="18" rx="1"/>
+             <circle cx="8.5" cy="8.5" r="1.5"/>
+             <polyline points="21,15 16,10 5,21"/>
+           </svg>
+           <span>No image</span>
+         </div>`;
+
+    el.innerHTML = imgHTML + `
+      <div class="item-overlay">
+        <span class="item-badge badge-${w.type}">${w.type}</span>
+        <p class="item-title">${w.title}</p>
+        <p class="item-meta">${w.artist} &nbsp;·&nbsp; ${w.year}</p>
+      </div>`;
+
+    el.addEventListener('click', () => openLightbox(w));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openLightbox(w); });
+    gallery.appendChild(el);
+  });
+}
+
+/* ── LIGHTBOX ── */
+function openLightbox(w) {
+  activeItem = w;
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lb-img').innerHTML = w.image
+    ? `<img src="${w.image}" alt="${w.title}">`
+    : `<div class="placeholder-img" style="min-height:360px;">
+         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+           <rect x="3" y="3" width="18" height="18" rx="1"/>
+           <circle cx="8.5" cy="8.5" r="1.5"/>
+           <polyline points="21,15 16,10 5,21"/>
+         </svg>
+         <span>Add image path in WORKS data</span>
+       </div>`;
+
+  document.getElementById('lb-info').innerHTML = `
+    <span class="lb-badge badge-${w.type}">${w.type}</span>
+    <h2 class="lb-title">${w.title}</h2>
+    <p class="lb-artist">${w.artist}</p>
+    <div class="lb-fields">
+      <div class="lb-field"><label>Year</label><span>${w.year}</span></div>
+      <div class="lb-field"><label>Medium</label><span>${capitalize(w.medium)}</span></div>
+      <div class="lb-field"><label>Era</label><span>${w.era}</span></div>
+      <div class="lb-field"><label>Origin</label><span>${w.origin}</span></div>
+    </div>
+    <div class="lb-description">${w.description}</div>
+    <div class="lb-tags">${w.tags.map(t => `<span class="lb-tag">${t}</span>`).join('')}</div>`;
+
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+  activeItem = null;
+}
+
+document.getElementById('lb-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightbox')) closeLightbox();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ── FILTERS ── */
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const filterKey = chip.dataset.filter;
+    const val = chip.dataset.value;
+    filters[filterKey] = val;
+    document.querySelectorAll(`.chip[data-filter="${filterKey}"]`).forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    render();
+  });
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+
+document.getElementById('grid-btn').addEventListener('click', () => {
+  isListView = false;
+  document.getElementById('grid-btn').classList.add('active');
+  document.getElementById('list-btn').classList.remove('active');
+  render();
+});
+document.getElementById('list-btn').addEventListener('click', () => {
+  isListView = true;
+  document.getElementById('list-btn').classList.add('active');
+  document.getElementById('grid-btn').classList.remove('active');
+  render();
+});
+
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+</script>
+</body>
+</html>
